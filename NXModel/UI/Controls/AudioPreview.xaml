@@ -1,0 +1,21 @@
+<UserControl x:Class="NXModel.AudioPreview"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel Margin="20" MaxWidth="640" VerticalAlignment="Top">
+        <Slider x:Name="Timeline" Minimum="0" Maximum="1" IsEnabled="False" IsMoveToPointEnabled="True"
+                SmallChange="1" LargeChange="5" ValueChanged="Seek" AutomationProperties.Name="Playback position"/>
+        <DockPanel Margin="0,8,0,0">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="Volume" Foreground="{StaticResource Muted}" VerticalAlignment="Center"/>
+                <Slider x:Name="Volume" Minimum="0" Maximum="1" Value="0.65" SmallChange="0.05"
+                        Width="88" Margin="8,0,0,0" ValueChanged="VolumeChanged" AutomationProperties.Name="Volume"/>
+            </StackPanel>
+            <Button DockPanel.Dock="Left" x:Name="PlayButton" Content="Play" Click="PlayClicked" MinWidth="68"
+                    Style="{StaticResource PrimaryButton}"/>
+            <Button DockPanel.Dock="Left" x:Name="StopButton" Content="Stop" Click="StopClicked" IsEnabled="False" MinWidth="50"/>
+            <TextBlock x:Name="Time" Text="0:00 / –:––" Foreground="{StaticResource Muted}"
+                       Margin="4,0,10,0" VerticalAlignment="Center"/>
+        </DockPanel>
+        <TextBlock x:Name="Message" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,10,0,0"/>
+    </StackPanel>
+</UserControl>

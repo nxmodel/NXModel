@@ -1,0 +1,16 @@
+<UserControl x:Class="NXModel.ModelTexturePicker"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Visibility="Collapsed">
+    <DockPanel>
+        <TextBlock Text="Texture" VerticalAlignment="Center" Margin="0,0,8,0"/>
+        <ComboBox x:Name="Textures" AutomationProperties.Name="Model textures" DisplayMemberPath="Name"
+                  SelectionChanged="TextureChanged" TextSearch.TextPath="Name" MinWidth="160" MaxWidth="270">
+            <ComboBox.ItemContainerStyle>
+                <Style TargetType="ComboBoxItem">
+                    <Setter Property="AutomationProperties.Name" Value="{Binding Name}"/>
+                </Style>
+            </ComboBox.ItemContainerStyle>
+        </ComboBox>
+    </DockPanel>
+</UserControl>

@@ -1,0 +1,41 @@
+<UserControl x:Class="NXModel.AnimationPreview"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:NXModel"
+             IsVisibleChanged="VisibilityChanged">
+    <Grid Background="{StaticResource Ground}">
+        <DockPanel x:Name="Playback" Visibility="Collapsed">
+            <WrapPanel DockPanel.Dock="Top" Margin="8">
+                <DockPanel Margin="0,0,14,4">
+                    <TextBlock Text="Model" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <TextBlock x:Name="SingleModel" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="220"/>
+                    <ComboBox x:Name="Models" AutomationProperties.Name="Compatible models" SelectionChanged="ModelChanged"
+                              HorizontalAlignment="Left" MaxWidth="270" MinWidth="160" TextSearch.TextPath="Name">
+                        <ComboBox.ItemContainerStyle>
+                            <Style TargetType="ComboBoxItem">
+                                <Setter Property="AutomationProperties.Name" Value="{Binding Name}"/>
+                            </Style>
+                        </ComboBox.ItemContainerStyle>
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Name}" ToolTip="{Binding Path}" TextTrimming="CharacterEllipsis"/>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                </DockPanel>
+                <local:ModelTexturePicker x:Name="TexturePicker" Margin="0,0,0,4"/>
+            </WrapPanel>
+            <DockPanel DockPanel.Dock="Bottom" Margin="8">
+                <Button x:Name="PlayPause" Content="Pause" Click="TogglePlayback" MinWidth="68" Margin="0,0,8,0"/>
+                <Button Content="Reset" Click="ResetPlayback" ToolTip="Pause and reset the playhead, orbit, and zoom."
+                        Margin="0,0,8,0"/>
+                <TextBlock x:Name="Time" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                <Slider x:Name="Timeline" AutomationProperties.Name="Animation timeline" VerticalAlignment="Center"
+                        ValueChanged="TimelineChanged" IsMoveToPointEnabled="True"/>
+            </DockPanel>
+            <local:MeshPreview x:Name="Mesh" ToolTip="Drag to orbit. Scroll to zoom."
+                               AutomationProperties.Name="Animated model"/>
+        </DockPanel>
+        <TextBlock x:Name="Message" Margin="14" TextWrapping="Wrap" Foreground="{StaticResource Muted}"/>
+    </Grid>
+</UserControl>

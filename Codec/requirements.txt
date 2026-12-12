@@ -1,0 +1,14 @@
+arc4==0.6.0
+bitstring==4.4.0
+cryptography==51.0.1
+flatbuffers==25.12.19
+lz4==4.4.5
+numpy==2.4.6
+Pillow==13.0.0
+pycryptodome==4.7.0
+pymeshio==3.0.1
+PySide6-Essentials==6.9.3
+texture2ddecoder==1.0.6
+xxhash==4.1.0
+zstandard==0.26.0
+xdis==6.3.1

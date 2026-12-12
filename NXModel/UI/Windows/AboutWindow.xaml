@@ -1,0 +1,25 @@
+<Window x:Class="NXModel.AboutWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="About NXModel" Width="560" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Background="{StaticResource Ground}"
+        Foreground="{StaticResource Foreground}" UseLayoutRounding="True">
+    <StackPanel Margin="26">
+        <TextBlock Text="NXModel" FontSize="26" FontWeight="SemiBold"/>
+        <TextBlock x:Name="VersionText" Foreground="{StaticResource Muted}" Margin="0,3,0,16"/>
+        <TextBlock Text="NXModel is a read-only browser for game assets stored in NeoX archives."
+                   TextWrapping="Wrap"/>
+
+        <TextBlock Text="Browse and inspect" FontWeight="SemiBold" Margin="0,18,0,4"/>
+        <TextBlock Text="Load game archives, explore their folders, search assets, and keep several previews open in tabs. Inspect textures, wireframe meshes, script source or bytecode, and raw bytes."
+                   TextWrapping="Wrap"/>
+
+        <TextBlock Text="Export and revisit" FontWeight="SemiBold" Margin="0,16,0,4"/>
+        <TextBlock Text="Export decoded assets or supported PNG, OBJ, and OGG conversions. NXModel saves archive indexes for each game so subsequent opens can reuse them."
+                   TextWrapping="Wrap"/>
+
+        <TextBlock Text="Archive decoding uses NeoXtractor. Script previews use xdis and pycdc."
+                   Foreground="{StaticResource Muted}" Margin="0,16,0,16" TextWrapping="Wrap"/>
+        <Button Content="Close" IsCancel="True" HorizontalAlignment="Right" MinWidth="78" Margin="0"/>
+    </StackPanel>
+</Window>

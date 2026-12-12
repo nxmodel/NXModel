@@ -1,0 +1,405 @@
+<Window x:Class="NXModel.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:NXModel"
+
+        Title="NXModel" Width="1340" Height="820" MinWidth="860" MinHeight="540"
+        Background="{StaticResource Ground}" Foreground="{StaticResource Foreground}" UseLayoutRounding="True"
+        Loaded="WindowLoaded" Closing="WindowClosing" PreviewKeyDown="HandleKey" PreviewMouseDown="HandleMouseDown">
+    <Window.Resources>
+        <ContextMenu x:Key="RowContextMenu" Style="{StaticResource AssetContextMenu}" Opened="RowContextMenuOpened"/>
+        <Style x:Key="NamedRow" TargetType="ListBoxItem">
+            <Setter Property="ContextMenu" Value="{StaticResource RowContextMenu}"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="AutomationProperties.Name" Value="{Binding Name}"/>
+            <Setter Property="Padding" Value="7,5"/>
+        </Style>
+        <Style x:Key="BrowserList" TargetType="ListBox" BasedOn="{StaticResource DefaultListBoxStyle}">
+            <Setter Property="ItemContainerStyle" Value="{StaticResource NamedRow}"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{StaticResource Foreground}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="VirtualizingPanel.IsVirtualizing" Value="True"/>
+            <Setter Property="VirtualizingPanel.VirtualizationMode" Value="Recycling"/>
+            <Setter Property="ScrollViewer.CanContentScroll" Value="True"/>
+            <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
+        </Style>
+        <DrawingImage x:Key="ArchiveIcon">
+            <DrawingImage.Drawing>
+                <GeometryDrawing Geometry="M3,2 H13 Q14,2 14,3 V13 Q14,14 13,14 H3 Q2,14 2,13 V3 Q2,2 3,2 Z M8,2 V4 H9 V5.5 H7 V7 H9 V8.5 H8 M8,8.5 L9.5,11 H6.5 Z">
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#E7BA72" Thickness="1.25" LineJoin="Round"/>
+                    </GeometryDrawing.Pen>
+                </GeometryDrawing>
+            </DrawingImage.Drawing>
+        </DrawingImage>
+        <DrawingImage x:Key="PythonIcon">
+            <DrawingImage.Drawing>
+                <DrawingGroup>
+                    <GeometryDrawing Brush="#4C9AD0"
+                                     Geometry="F0 M8,0 C5,0 4,1 4,3 V4 H9 V5 H3 C1,5 0,6 0,8 V9 C0,11 1,12 3,12 H4 V10 C4,8 5,7 7,7 H10 C12,7 13,6 13,4 V3 C13,1 12,0 8,0 Z M5,2 A1,1 0 1 0 7,2 A1,1 0 1 0 5,2 Z"/>
+                    <GeometryDrawing Brush="#FFD45D"
+                                     Geometry="F0 M8,16 C11,16 12,15 12,13 V12 H7 V11 H13 C15,11 16,10 16,8 V7 C16,5 15,4 13,4 H12 V6 C12,8 11,9 9,9 H6 C4,9 3,10 3,12 V13 C3,15 4,16 8,16 Z M9,14 A1,1 0 1 0 11,14 A1,1 0 1 0 9,14 Z"/>
+                </DrawingGroup>
+            </DrawingImage.Drawing>
+        </DrawingImage>
+        <DrawingImage x:Key="XmlIcon">
+            <DrawingImage.Drawing>
+                <GeometryDrawing Geometry="M3,1 H9 L13,5 V15 H3 Z M9,1 V5 H13 M5.5,7.5 H10.5 M7,10 H11 M5.5,12.5 H10.5">
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#D2A8FF" Thickness="1.5" StartLineCap="Round" EndLineCap="Round" LineJoin="Round"/>
+                    </GeometryDrawing.Pen>
+                </GeometryDrawing>
+            </DrawingImage.Drawing>
+        </DrawingImage>
+        <DrawingImage x:Key="JsonIcon">
+            <DrawingImage.Drawing>
+                <GeometryDrawing Geometry="M6,2 H5 C4,2 4,3 4,4 V5 C4,7 3,8 1.5,8 C3,8 4,9 4,11 V12 C4,13 4,14 5,14 H6 M10,2 H11 C12,2 12,3 12,4 V5 C12,7 13,8 14.5,8 C13,8 12,9 12,11 V12 C12,13 12,14 11,14 H10">
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FFA657" Thickness="1.5" StartLineCap="Round" EndLineCap="Round" LineJoin="Round"/>
+                    </GeometryDrawing.Pen>
+                </GeometryDrawing>
+            </DrawingImage.Drawing>
+        </DrawingImage>
+        <DrawingImage x:Key="PictureIcon">
+            <DrawingImage.Drawing>
+                <DrawingGroup>
+                    <GeometryDrawing Geometry="M1,2 H15 V14 H1 Z">
+                        <GeometryDrawing.Pen>
+                            <Pen Brush="#7EE787" Thickness="1.25" LineJoin="Round"/>
+                        </GeometryDrawing.Pen>
+                    </GeometryDrawing>
+                    <GeometryDrawing Brush="#7EE787" Geometry="M3,12 L6,8 8,10 10.5,6.5 13,12 Z">
+                    </GeometryDrawing>
+                    <GeometryDrawing Brush="#7EE787">
+                        <GeometryDrawing.Geometry>
+                            <EllipseGeometry Center="5,5.5" RadiusX="1" RadiusY="1"/>
+                        </GeometryDrawing.Geometry>
+                    </GeometryDrawing>
+                </DrawingGroup>
+            </DrawingImage.Drawing>
+        </DrawingImage>
+        <DrawingImage x:Key="MeshIcon">
+            <DrawingImage.Drawing>
+                <GeometryDrawing Geometry="M8,1.5 L14,5 V11 L8,14.5 2,11 V5 Z M2,5 L8,8.5 14,5 M8,8.5 V14.5 M2,11 L8,8.5 14,11">
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#79C0FF" Thickness="1.15" LineJoin="Round"/>
+                    </GeometryDrawing.Pen>
+                </GeometryDrawing>
+            </DrawingImage.Drawing>
+        </DrawingImage>
+        <DrawingImage x:Key="AnimationIcon">
+            <DrawingImage.Drawing>
+                <GeometryDrawing Geometry="M1.5,2.5 H14.5 V13.5 H1.5 Z M4.5,2.5 V13.5 M11.5,2.5 V13.5 M1.5,6 H4.5 M11.5,6 H14.5 M1.5,10 H4.5 M11.5,10 H14.5 M7,6 L9.5,8 7,10 Z">
+                    <GeometryDrawing.Pen>
+                        <Pen Brush="#FF9B8C" Thickness="1.15" LineJoin="Round"/>
+                    </GeometryDrawing.Pen>
+                </GeometryDrawing>
+            </DrawingImage.Drawing>
+        </DrawingImage>
+        <DrawingImage x:Key="AudioIcon">
+            <DrawingImage.Drawing>
+                <GeometryDrawing Brush="#D6A4DF"
+                                 Geometry="M7,3 L14,1 V10 C14,11.4 12.8,12.5 11.4,12.5 C10.1,12.5 9.2,11.7 9.2,10.6 C9.2,9.3 10.4,8.4 11.7,8.4 C12,8.4 12.3,8.4 12.5,8.5 V5 L8.5,6.1 V12.4 C8.5,13.8 7.3,15 5.9,15 C4.6,15 3.5,14.2 3.5,13 C3.5,11.7 4.7,10.7 6.1,10.7 C6.4,10.7 6.7,10.8 7,10.9 Z"/>
+            </DrawingImage.Drawing>
+        </DrawingImage>
+        <DrawingImage x:Key="FileIcon">
+            <DrawingImage.Drawing>
+                <GeometryDrawing Brush="{StaticResource Muted}"
+                                 Geometry="F0 M2,0 H9 L14,5 V16 H2 Z M9,1 V6 H13 Z M5,9 H11 V10 H5 Z M5,12 H11 V13 H5 Z"/>
+            </DrawingImage.Drawing>
+        </DrawingImage>
+        <DataTemplate DataType="{x:Type local:MountedAsset}">
+            <DockPanel>
+                <Image DockPanel.Dock="Left" Width="16" Height="16" Margin="0,0,9,0" VerticalAlignment="Center">
+                    <Image.Style>
+                        <Style TargetType="Image">
+                            <Setter Property="Source" Value="{StaticResource FileIcon}"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsXml}" Value="True">
+                                    <Setter Property="Source" Value="{StaticResource XmlIcon}"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding IsJson}" Value="True">
+                                    <Setter Property="Source" Value="{StaticResource JsonIcon}"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding IsPicture}" Value="True">
+                                    <Setter Property="Source" Value="{StaticResource PictureIcon}"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding IsMesh}" Value="True">
+                                    <Setter Property="Source" Value="{StaticResource MeshIcon}"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding IsAnimation}" Value="True">
+                                    <Setter Property="Source" Value="{StaticResource AnimationIcon}"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding IsAudio}" Value="True">
+                                    <Setter Property="Source" Value="{StaticResource AudioIcon}"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding IsScript}" Value="True">
+                                    <Setter Property="Source" Value="{StaticResource PythonIcon}"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Image.Style>
+                </Image>
+                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+            </DockPanel>
+        </DataTemplate>
+        <DrawingImage x:Key="FolderIcon">
+            <DrawingImage.Drawing>
+                <GeometryDrawing Brush="{StaticResource Accent}"
+                                 Geometry="M0,2 L5,2 7,4 16,4 16,13 0,13 Z M1,0 L6,0 8,2 15,2 15,3 7,3 5,1 1,1 Z"/>
+            </DrawingImage.Drawing>
+        </DrawingImage>
+        <DataTemplate x:Key="FolderLabel">
+            <DockPanel>
+                <Image DockPanel.Dock="Left" Width="16" Height="16" Margin="0,0,9,0" VerticalAlignment="Center">
+                    <Image.Style>
+                        <Style TargetType="Image">
+                            <Setter Property="Source" Value="{StaticResource ArchiveIcon}"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsArchive}" Value="False">
+                                    <Setter Property="Source" Value="{StaticResource FolderIcon}"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Parent}" Value="{x:Null}">
+                                    <Setter Property="Source" Value="{Binding GameIcon, TargetNullValue={StaticResource FolderIcon}}"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Image.Style>
+                </Image>
+                <TextBlock Text="{Binding Name}" Foreground="{StaticResource Foreground}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+            </DockPanel>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type local:FolderNode}">
+            <ContentControl Content="{Binding}" ContentTemplate="{StaticResource FolderLabel}" Margin="0,0,5,0"/>
+        </DataTemplate>
+        <DataTemplate x:Key="ArchiveRow">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="72"/>
+                </Grid.ColumnDefinitions>
+                <DockPanel>
+                    <Image DockPanel.Dock="Left" Source="{StaticResource ArchiveIcon}" Width="16" Height="16"
+                           Margin="0,0,9,0" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Path}"
+                               VerticalAlignment="Center"/>
+                </DockPanel>
+                <TextBlock Grid.Column="1" Text="{Binding EntryCount}" Foreground="{StaticResource Muted}" Margin="8,0,0,0"/>
+                <TextBlock Grid.Column="2" Text="{Binding Size}" Foreground="{StaticResource Muted}" TextAlignment="Right" Margin="0,0,7,0"/>
+            </Grid>
+        </DataTemplate>
+    </Window.Resources>
+
+    <DockPanel>
+        <Border DockPanel.Dock="Top" Background="{StaticResource Panel}" BorderBrush="{StaticResource Rule}"
+                BorderThickness="0,0,0,1" Padding="6,1">
+            <DockPanel>
+                <TextBlock x:Name="Location" DockPanel.Dock="Right" Foreground="{StaticResource Muted}"
+                           VerticalAlignment="Center" Margin="10,0,8,0"/>
+                <Menu x:Name="TopMenu" Background="Transparent" Foreground="{StaticResource Foreground}" Padding="0">
+                    <MenuItem x:Name="DirectoryMenu" Header="_Directory" Template="{StaticResource CompactMenuHeader}" Padding="8,3" MinHeight="24">
+                        <MenuItem Header="_Choose Install…" Click="ChooseInstallClicked"></MenuItem>
+                        <MenuItem x:Name="SavedGamesMenu" Header="_Switch Game" IsEnabled="False"/>
+                        <MenuItem Header="_Open Archive…" Click="OpenArchiveClicked"></MenuItem>
+                        <MenuItem Header="Show _Archives" Click="ShowArchivesClicked"/>
+                        <MenuItem x:Name="ChangeTrackerMenuItem" Header="_Tracker…" Click="ShowChangeTrackerClicked"
+                                  IsEnabled="False"/>
+                    </MenuItem>
+                    <MenuItem Header="_Packages" Template="{StaticResource CompactMenuHeader}" Padding="8,3" MinHeight="24">
+                        <MenuItem x:Name="LoadAllMenuItem" Header="_Load all" IsEnabled="False" Click="LoadAllClicked"/>
+                        <MenuItem Header="_Show Packages" Click="ShowPackagesClicked"
+                                  IsEnabled="{Binding IsEnabled, ElementName=PackageTab}"/>
+                        <MenuItem Header="_Go to Path…" Click="GoToPathClicked"
+                                  IsEnabled="{Binding IsEnabled, ElementName=FolderTab}"/>
+                    </MenuItem>
+                    <MenuItem Header="_Views" Template="{StaticResource CompactMenuHeader}" Padding="8,3" MinHeight="24">
+                        <MenuItem Header="_Browse" Click="ShowBrowseClicked"/>
+                        <MenuItem x:Name="CloseAssetMenuItem" Header="_Close Asset Tab" InputGestureText="Ctrl+W"
+                                  IsEnabled="False" Click="CloseAssetMenuClicked"/>
+                    </MenuItem>
+                    <MenuItem Header="_Settings" Template="{StaticResource CompactMenuHeader}" Padding="8,3" MinHeight="24"
+                              Click="OpenSettingsClicked"/>
+                    <MenuItem Header="_Help" Template="{StaticResource CompactMenuHeader}" Padding="8,3" MinHeight="24">
+                        <MenuItem x:Name="AboutMenuItem" Header="_About NXModel" Click="AboutClicked"/>
+                    </MenuItem>
+                </Menu>
+            </DockPanel>
+        </Border>
+
+        <Border x:Name="StatusArea" DockPanel.Dock="Bottom" Background="{StaticResource Panel}" BorderBrush="{StaticResource Rule}"
+                BorderThickness="0,1,0,0" Padding="8,4">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <ProgressBar x:Name="Progress" Width="82" Height="8" Margin="0,0,10,0" VerticalAlignment="Center"
+                             Visibility="Collapsed" AutomationProperties.Name="Archive opening progress"/>
+                <TextBlock x:Name="Status" Grid.Column="1" Text="Choose a game install folder."
+                           TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                <TextBlock x:Name="ProgressDetail" Grid.Column="2" Foreground="{StaticResource Muted}"
+                           Margin="12,0,0,0" VerticalAlignment="Center"/>
+                <TextBlock x:Name="ProgressTime" Grid.Column="3" Foreground="{StaticResource Muted}" VerticalAlignment="Center"/>
+            </Grid>
+        </Border>
+
+        <Grid Background="Transparent">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="346" MinWidth="250"/>
+                <ColumnDefinition Width="5"/>
+                <ColumnDefinition Width="*" MinWidth="440"/>
+            </Grid.ColumnDefinitions>
+            <Grid Grid.Column="0" Margin="8,8,2,8">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="3*"/>
+                    <RowDefinition Height="*"
+                                   MinHeight="184"/>
+                </Grid.RowDefinitions>
+                <TabControl x:Name="Navigation" Grid.Row="0" Style="{StaticResource SidebarTabs}" SelectionChanged="NavigationChanged" Background="{StaticResource Panel}" Margin="0,0,0,6">
+                    <TabItem x:Name="ArchiveTab" Header="Archives" Style="{StaticResource DocumentTabStyle}">
+                        <DockPanel Margin="7">
+                            <TextBox x:Name="ArchiveSearch" DockPanel.Dock="Top" Margin="0,0,0,8"
+                                 ToolTip="Filter archives" AutomationProperties.Name="Filter archives"
+                                 TextChanged="ArchiveSearchChanged"/>
+                            <TextBlock x:Name="ArchiveCount" DockPanel.Dock="Bottom" Margin="0,8,0,0"
+                                   Foreground="{StaticResource Muted}"/>
+                            <ListBox x:Name="Archives" Style="{StaticResource BrowserList}"
+                                 SelectionMode="Extended"
+                                 ItemTemplate="{StaticResource ArchiveRow}"
+                                 MouseDoubleClick="ArchiveActivated" KeyDown="ArchiveKeyDown"
+                                 ToolTip="Double-click or press Enter to load. Ctrl+click or Shift+click to select several, then press Enter to load or unload them all."
+                                 AutomationProperties.Name="Archives"/>
+                        </DockPanel>
+                    </TabItem>
+                    <TabItem x:Name="FolderTab" Header="Folders" Style="{StaticResource DocumentTabStyle}" IsEnabled="False">
+                        <TreeView x:Name="Folders" Margin="7" SelectedItemChanged="FolderSelected"
+                              PreviewMouseDown="ArchiveFolderMouseDown" KeyDown="ArchiveFolderKeyDown"
+                              Background="Transparent" BorderThickness="0" Foreground="{StaticResource Foreground}"
+                              VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"
+                              ToolTip="Ctrl+click archive folders to select several; Shift+click to select a range. Press Enter or right-click to unload them all."
+                              AutomationProperties.Name="Archive folders">
+                            <TreeView.Resources>
+                                <Style TargetType="TreeViewItem">
+                                    <Setter Property="ContextMenu" Value="{StaticResource RowContextMenu}"/>
+                                <Setter Property="AutomationProperties.Name" Value="{Binding Name}"/>
+                                    <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}"/>
+                                    <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsMultiSelected}" Value="True">
+                                            <Setter Property="Background" Value="{StaticResource Selection}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TreeView.Resources>
+                            <TreeView.ItemTemplate>
+                                <HierarchicalDataTemplate ItemsSource="{Binding Children}">
+                                    <ContentControl Content="{Binding}" ContentTemplate="{StaticResource FolderLabel}"
+                                                ToolTip="{Binding FullPath}" Margin="0,3"/>
+                                </HierarchicalDataTemplate>
+                            </TreeView.ItemTemplate>
+                        </TreeView>
+                    </TabItem>
+                    <TabItem x:Name="PackageTab" Header="Packages" Style="{StaticResource DocumentTabStyle}" IsEnabled="False">
+                        <DockPanel Margin="7">
+                            <TextBox x:Name="PackageSearch" DockPanel.Dock="Top" Margin="0,0,0,8"
+                                 ToolTip="Filter files directly in the selected folder" AutomationProperties.Name="Filter packages"
+                                 TextChanged="PackageSearchChanged"/>
+                            <TextBlock x:Name="PackageCount" DockPanel.Dock="Bottom" Margin="0,8,0,0"
+                                   Foreground="{StaticResource Muted}"/>
+                            <ListBox x:Name="Packages" Style="{StaticResource BrowserList}"
+                                 MouseDoubleClick="BrowserActivated" KeyDown="BrowseListKeyDown"
+                                 AutomationProperties.Name="Package assets"/>
+                        </DockPanel>
+                    </TabItem>
+                </TabControl>
+                <Border Grid.Row="1" Background="{StaticResource Panel}" BorderBrush="{StaticResource Rule}" BorderThickness="1">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Top" Text="Properties" FontWeight="SemiBold" Margin="12,8,12,3"/>
+                        <local:AssetPropertiesView x:Name="AssetProperties"/>
+                    </DockPanel>
+                </Border>
+            </Grid>
+            <GridSplitter Grid.Column="1" HorizontalAlignment="Stretch" Background="{StaticResource Rule}" Margin="0,8"/>
+
+            <TabControl x:Name="Documents" Grid.Column="2" Margin="2,8,8,8" AutomationProperties.Name="Asset views" SelectionChanged="Documents_SelectionChanged">
+                <TabItem x:Name="BrowseTab" Header="Browse" Style="{StaticResource DocumentTabStyle}">
+                    <DockPanel Margin="11">
+                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                            <ComboBox x:Name="AssetType" Style="{StaticResource AssetTypePicker}" DockPanel.Dock="Right" Width="127" Margin="8,0,0,0"
+                                      SelectedIndex="0" SelectionChanged="AssetTypeChanged" AutomationProperties.Name="Asset type">
+                                <ComboBoxItem Content="All types"/>
+                                <ComboBoxItem Content="Textures"/>
+                                <ComboBoxItem Content="Meshes"/>
+                                <ComboBoxItem Content="Animations"/>
+                                <ComboBoxItem Content="Audio"/>
+                                <ComboBoxItem Content="Scripts"/>
+                                <ComboBoxItem Content="Unknown type"/>
+                            </ComboBox>
+                            <TextBox x:Name="AssetSearch" ToolTip="Filter the current folder by name or hash"
+                                     AutomationProperties.Name="Search assets" TextChanged="AssetSearchChanged"/>
+                        </DockPanel>
+                        <ScrollViewer x:Name="BreadcrumbScroll" DockPanel.Dock="Top" Margin="0,0,0,8"
+                                      HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
+                                      Focusable="False">
+                            <ItemsControl x:Name="Breadcrumb" AutomationProperties.Name="Folder path">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal">
+                                            <Path Data="M0,0 L3,3 0,6" Stroke="{StaticResource Muted}" StrokeThickness="1.25"
+                                                  Margin="9,0" VerticalAlignment="Center" IsHitTestVisible="False">
+                                                <Path.Style>
+                                                    <Style TargetType="Path">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding Parent}" Value="{x:Null}">
+                                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Path.Style>
+                                            </Path>
+                                            <Button Style="{StaticResource BreadcrumbButton}" Tag="{Binding}"
+                                                    Click="BreadcrumbClicked" ToolTip="{Binding FullPath}"
+                                                    AutomationProperties.Name="{Binding Name}">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <Image Source="{Binding GameIcon}" Width="16" Height="16" Margin="0,0,6,0">
+                                                        <Image.Style>
+                                                            <Style TargetType="Image">
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding GameIcon}" Value="{x:Null}">
+                                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Image.Style>
+                                                    </Image>
+                                                    <TextBlock Text="{Binding Name}" VerticalAlignment="Center"/>
+                                                </StackPanel>
+                                            </Button>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                        <TextBlock x:Name="AssetCount" DockPanel.Dock="Bottom" Margin="0,8,0,0"
+                                   Foreground="{StaticResource Muted}"/>
+                        <Grid>
+                            <ListBox x:Name="AssetList" Style="{StaticResource BrowserList}"
+                                     SelectionMode="Extended"
+                                     MouseDoubleClick="BrowserActivated" KeyDown="BrowseListKeyDown"
+                                     AutomationProperties.Name="Folder contents"/>
+                            <TextBlock x:Name="EmptyBrowser" IsHitTestVisible="False" Margin="14"
+                                       Foreground="{StaticResource Muted}" VerticalAlignment="Top" TextWrapping="Wrap"/>
+                        </Grid>
+                    </DockPanel>
+                </TabItem>
+            </TabControl>
+        </Grid>
+    </DockPanel>
+</Window>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SyntaxDefinition name="XML" extensions=".animconfig;.xml;.plist;.scn;.postprocess;.gim;.mtg;.mtl" xmlns="http://icsharpcode.net/sharpdevelop/syntaxdefinition/2008">
+  <Color name="Tag" foreground="#7EE787"/>
+  <Color name="Attribute" foreground="#79C0FF"/>
+  <Color name="Value" foreground="#A5D6FF"/>
+  <Color name="Entity" foreground="#FFA657"/>
+  <Color name="Comment" foreground="#8B949E"/>
+  <Color name="Declaration" foreground="#D2A8FF"/>
+
+  <RuleSet name="Entities">
+    <Rule color="Entity">&amp;(?:\#[0-9]+|\#x[0-9a-fA-F]+|[\w.:-]+);</Rule>
+  </RuleSet>
+  <RuleSet name="Attributes">
+    <Span color="Value" begin="&quot;" end="&quot;" multiline="true" ruleSet="Entities"/>
+    <Span color="Value" begin="&apos;" end="&apos;" multiline="true" ruleSet="Entities"/>
+    <Rule color="Attribute">[\p{L}_:][\w.:-]*(?=\s*=)</Rule>
+  </RuleSet>
+
+  <RuleSet>
+    <Span color="Comment" begin="&lt;!--" end="--&gt;" multiline="true"/>
+    <Span color="Value" begin="&lt;!\[CDATA\[" end="\]\]&gt;" multiline="true"/>
+    <Span color="Declaration" begin="&lt;\?" end="\?&gt;" multiline="true" ruleSet="Attributes"/>
+    <Span color="Declaration" begin="&lt;!DOCTYPE\b" end="&gt;" multiline="true"/>
+    <Span color="Tag" begin="&lt;/?(?=[\p{L}_:])" end="&gt;" multiline="true" ruleSet="Attributes"/>
+    <Import ruleSet="Entities"/>
+  </RuleSet>
+</SyntaxDefinition>

@@ -1,0 +1,9 @@
+**/obj/
+NXModel/bin/
+/settings.json
+Codec/build/
+Codec/.deps/
+__pycache__/
+**/cache/
+.vs/
+artifacts/

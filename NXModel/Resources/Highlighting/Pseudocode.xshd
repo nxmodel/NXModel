@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SyntaxDefinition name="Pseudocode" xmlns="http://icsharpcode.net/sharpdevelop/syntaxdefinition/2008">
+  <Color name="Comment" foreground="#8B949E"/>
+  <Color name="Keyword" foreground="#FF7B72"/>
+  <Color name="Register" foreground="#79C0FF"/>
+  <Color name="Function" foreground="#D2A8FF"/>
+  <Color name="Number" foreground="#FFA657"/>
+  <Color name="String" foreground="#A5D6FF"/>
+  <RuleSet>
+    <Span color="Comment" begin="//"/>
+    <Span color="String" begin="&quot;" end="&quot;">
+      <RuleSet><Rule>\\.</Rule></RuleSet>
+    </Span>
+    <Keywords color="Keyword">
+      <Word>if</Word><Word>else</Word><Word>loop</Word><Word>break</Word><Word>continue</Word>
+      <Word>return</Word><Word>package</Word><Word>resource</Word><Word>at</Word>
+    </Keywords>
+    <Rule color="Register">\b(?:r|v|o|t|s|u|cb|icb)\d+(?:\.[xyzwrgba]+)?\b</Rule>
+    <Rule color="Number">\b(?:0x[0-9A-Fa-f]+|\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)\b</Rule>
+    <Rule color="Function">\b[A-Za-z_]\w*(?=\s*\()</Rule>
+  </RuleSet>
+</SyntaxDefinition>

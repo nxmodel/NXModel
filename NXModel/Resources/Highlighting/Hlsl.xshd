@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SyntaxDefinition name="HLSL" extensions=".hlsl" xmlns="http://icsharpcode.net/sharpdevelop/syntaxdefinition/2008">
+  <Color name="Comment" foreground="#8B949E"/>
+  <Color name="Keyword" foreground="#FF7B72"/>
+  <Color name="Type" foreground="#79C0FF"/>
+  <Color name="Function" foreground="#D2A8FF"/>
+  <Color name="Number" foreground="#FFA657"/>
+  <Color name="String" foreground="#A5D6FF"/>
+  <Color name="Directive" foreground="#D2A8FF"/>
+  <Color name="Semantic" foreground="#79C0FF"/>
+
+  <RuleSet>
+    <Span color="Comment" begin="//"/>
+    <Span color="Comment" begin="/\*" end="\*/" multiline="true"/>
+    <Span color="String" begin="&quot;" end="&quot;">
+      <RuleSet><Rule>\\.</Rule></RuleSet>
+    </Span>
+    <Keywords color="Keyword">
+      <Word>if</Word><Word>else</Word><Word>switch</Word><Word>case</Word><Word>default</Word>
+      <Word>for</Word><Word>while</Word><Word>do</Word><Word>break</Word><Word>continue</Word>
+      <Word>return</Word><Word>discard</Word><Word>true</Word><Word>false</Word>
+      <Word>struct</Word><Word>typedef</Word><Word>cbuffer</Word><Word>tbuffer</Word>
+      <Word>const</Word><Word>static</Word><Word>uniform</Word><Word>volatile</Word><Word>precise</Word>
+      <Word>in</Word><Word>out</Word><Word>inout</Word><Word>groupshared</Word>
+      <Word>row_major</Word><Word>column_major</Word><Word>register</Word><Word>packoffset</Word>
+      <Word>linear</Word><Word>centroid</Word><Word>nointerpolation</Word><Word>noperspective</Word><Word>sample</Word>
+    </Keywords>
+    <Keywords color="Type">
+      <Word>void</Word><Word>vector</Word><Word>matrix</Word>
+      <Word>SamplerState</Word><Word>SamplerComparisonState</Word><Word>sampler</Word><Word>sampler2D</Word><Word>samplerCUBE</Word>
+      <Word>Buffer</Word><Word>RWBuffer</Word><Word>ConstantBuffer</Word>
+      <Word>StructuredBuffer</Word><Word>RWStructuredBuffer</Word><Word>AppendStructuredBuffer</Word><Word>ConsumeStructuredBuffer</Word>
+      <Word>ByteAddressBuffer</Word><Word>RWByteAddressBuffer</Word>
+    </Keywords>
+    <Rule color="Directive">^\s*[#]\s*[A-Za-z_]\w*</Rule>
+    <Rule color="Type">\b(?:bool|int|uint|dword|half|float|double|min16float|min10float|min16int|min12int|min16uint|float16_t|int16_t|uint16_t|int64_t|uint64_t)(?:[1-4](?:x[1-4])?)?\b</Rule>
+    <Rule color="Type">\b(?:(?:RW)?Texture(?:1D|2D|3D)(?:Array)?|Texture2DMS(?:Array)?|TextureCube(?:Array)?)\b</Rule>
+    <Rule color="Semantic">\b(?i:SV_[A-Z_0-9]+|(?:POSITION|TEXCOORD|NORMAL|COLOR|TANGENT|BINORMAL|BLENDINDICES|BLENDWEIGHT|PSIZE)\d*)\b</Rule>
+    <Rule color="Number">(?&lt;![\w.])(?:0[xX][\da-fA-F]+[uUlL]*|(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?[fFhHuUlL]*)\b</Rule>
+    <Rule color="Function">\b[A-Za-z_]\w*(?=\s*\()</Rule>
+  </RuleSet>
+</SyntaxDefinition>

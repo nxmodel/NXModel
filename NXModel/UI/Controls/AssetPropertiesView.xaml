@@ -1,0 +1,78 @@
+<UserControl x:Class="NXModel.AssetPropertiesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Foreground="{StaticResource Foreground}">
+    <UserControl.Resources>
+        <Style x:Key="PropertyValue" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+            <Setter Property="IsReadOnly" Value="True"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="ValueBorder" BorderThickness="0,0,0,1" BorderBrush="Transparent">
+                            <ScrollViewer x:Name="PART_ContentHost" Focusable="False"
+                                          HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Disabled"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="ValueBorder" Property="BorderBrush" Value="{StaticResource FocusAccent}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Monospaced}" Value="True">
+                    <Setter Property="FontFamily" Value="Consolas"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <TextBlock x:Name="EmptyState" Text="Open an asset to see its properties." Foreground="{StaticResource Muted}"
+                   TextWrapping="Wrap" Margin="12,4,12,8"/>
+        <DockPanel x:Name="Details" Visibility="Collapsed">
+            <Border DockPanel.Dock="Top" BorderBrush="{StaticResource Rule}" BorderThickness="0,0,0,1" Padding="12,6,12,8">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="Copy all" Click="CopyAllClicked" Margin="8,0,0,0" Padding="6,2"
+                            AutomationProperties.Name="Copy all properties"/>
+                    <TextBlock x:Name="FileName" FontWeight="SemiBold" FontSize="14" TextTrimming="CharacterEllipsis"
+                               ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" VerticalAlignment="Center"/>
+                </DockPanel>
+            </Border>
+            <ScrollViewer x:Name="PropertyScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <ItemsControl x:Name="PropertyRows" Margin="12,4,12,8" AutomationProperties.Name="Asset properties">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border>
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="Padding" Value="0,4"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding StartsSection}" Value="True">
+                                                <Setter Property="Margin" Value="0,4,0,0"/>
+                                                <Setter Property="Padding" Value="0,8,0,4"/>
+                                                <Setter Property="BorderBrush" Value="{StaticResource Rule}"/>
+                                                <Setter Property="BorderThickness" Value="0,1,0,0"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="84"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding Label}" Foreground="{StaticResource Muted}"/>
+                                    <TextBox Grid.Column="1" Style="{StaticResource PropertyValue}"
+                                             Text="{Binding Value, Mode=OneWay}" AutomationProperties.Name="{Binding Label}"/>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </DockPanel>
+    </Grid>
+</UserControl>

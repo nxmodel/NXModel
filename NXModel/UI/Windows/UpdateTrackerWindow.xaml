@@ -1,0 +1,92 @@
+<Window x:Class="NXModel.UpdateTrackerWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Tracker" Width="1060" Height="640" MinWidth="720" MinHeight="460"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Background="{StaticResource Ground}"
+        Foreground="{StaticResource Foreground}" UseLayoutRounding="True"
+        Loaded="WindowLoaded" Closing="WindowClosing" PreviewKeyDown="KeyPressed">
+    <Window.Resources>
+        <Style x:Key="SnapshotOption" TargetType="ComboBoxItem">
+            <Setter Property="AutomationProperties.Name" Value="{Binding Label}"/>
+        </Style>
+        <Style x:Key="SizeCell" TargetType="TextBlock">
+            <Setter Property="TextAlignment" Value="Right"/>
+            <Setter Property="Margin" Value="4,0,8,0"/>
+        </Style>
+    </Window.Resources>
+    <DockPanel Margin="16">
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+            <Button x:Name="Capture" DockPanel.Dock="Right" Content="_Capture Snapshot" Click="CaptureClicked"
+                    Style="{StaticResource PrimaryButton}" Margin="12,0,0,0"
+                    ToolTip="Saves asset versions for exact comparisons. The first capture can use substantial disk space."/>
+            <TextBlock x:Name="InstallName" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center"
+                       TextTrimming="CharacterEllipsis"/>
+        </DockPanel>
+        <WrapPanel x:Name="ComparisonControls" DockPanel.Dock="Top" Margin="0,0,0,8" Visibility="Collapsed">
+            <DockPanel Margin="0,0,12,4">
+                <Label Content="_Before" Target="{Binding ElementName=From}" Width="56" VerticalAlignment="Center"/>
+                <ComboBox x:Name="From" Width="205" DisplayMemberPath="Label" SelectionChanged="SnapshotChanged"
+                          ItemContainerStyle="{StaticResource SnapshotOption}" AutomationProperties.Name="Before snapshot"/>
+            </DockPanel>
+            <DockPanel Margin="0,0,12,4">
+                <Label Content="_After" Target="{Binding ElementName=To}" Width="48" VerticalAlignment="Center"/>
+                <ComboBox x:Name="To" Width="205" DisplayMemberPath="Label" SelectionChanged="SnapshotChanged"
+                          ItemContainerStyle="{StaticResource SnapshotOption}" AutomationProperties.Name="After snapshot"/>
+            </DockPanel>
+        </WrapPanel>
+        <DockPanel x:Name="ResultsToolbar" DockPanel.Dock="Top" Margin="0,0,0,8" Visibility="Collapsed">
+            <Button x:Name="ViewDiff" DockPanel.Dock="Right" Content="_View Diff" Click="ViewDiffClicked"
+                    IsEnabled="False" MinWidth="90" Margin="12,0,0,0" ToolTip="Open the selected diff (Enter)"/>
+            <Button x:Name="ClearFilters" DockPanel.Dock="Right" Content="Clear _Filters" Click="ClearFiltersClicked"
+                    Margin="8,0,0,0" IsEnabled="False"/>
+            <ComboBox x:Name="Kind" DockPanel.Dock="Right" Width="120" Margin="8,0,0,0"
+                      AutomationProperties.Name="Change type" SelectionChanged="FilterChanged" SelectedIndex="0">
+                <ComboBoxItem Content="All changes"/>
+                <ComboBoxItem Content="Added"/>
+                <ComboBoxItem Content="Removed"/>
+                <ComboBoxItem Content="Modified"/>
+                <ComboBoxItem Content="Available"/>
+                <ComboBoxItem Content="Unavailable"/>
+            </ComboBox>
+            <ComboBox x:Name="ArchiveFilter" DockPanel.Dock="Right" Width="162" Margin="8,0,0,0"
+                      AutomationProperties.Name="Archive filter" ToolTip="Show changes from one archive"
+                      SelectionChanged="FilterChanged" TextSearch.TextPath="."/>
+            <Label Content="_Search" Target="{Binding ElementName=Search}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+            <TextBox x:Name="Search" AutomationProperties.Name="Search assets or archives"
+                     ToolTip="Search by asset path, archive, or fingerprint (Ctrl+F)" TextChanged="SearchChanged"/>
+        </DockPanel>
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+            <Button x:Name="CancelWork" DockPanel.Dock="Right" Content="Cancel" Click="CancelClicked"
+                    Visibility="Collapsed" MinWidth="72" Margin="10,0,0,0"/>
+            <ProgressBar x:Name="Progress" DockPanel.Dock="Right" Width="90" Height="7" Margin="10,0,0,0"
+                         VerticalAlignment="Center" Visibility="Collapsed" AutomationProperties.Name="Tracker progress"/>
+            <TextBlock x:Name="Status" VerticalAlignment="Center" TextWrapping="Wrap" Foreground="{StaticResource Muted}"/>
+        </DockPanel>
+        <Expander x:Name="DetailsPanel" Header="Asset fingerprints" DockPanel.Dock="Bottom" Margin="0,8,0,0"
+                  Foreground="{StaticResource Muted}" Visibility="Collapsed">
+            <TextBox x:Name="Details" IsReadOnly="True" TextWrapping="Wrap" Margin="0,4,0,0"
+                     AutomationProperties.Name="Selected asset fingerprints" FontFamily="Consolas" FontSize="12"
+                     MaxHeight="86" VerticalScrollBarVisibility="Auto"/>
+        </Expander>
+        <Grid>
+            <DataGrid x:Name="Changes" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False"
+                      SelectionMode="Single" SelectionChanged="ChangeSelected" EnableRowVirtualization="True"
+                      MouseDoubleClick="ChangeActivated" RowHeight="26"
+                      VirtualizingPanel.VirtualizationMode="Recycling" HeadersVisibility="Column" GridLinesVisibility="Horizontal"
+                      Background="{StaticResource Ground}" Foreground="{StaticResource Foreground}"
+                      BorderBrush="{StaticResource Rule}" HorizontalGridLinesBrush="{StaticResource Rule}"
+                      AutomationProperties.Name="Asset changes">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Change" Binding="{Binding Kind}" Width="104"/>
+                    <DataGridTextColumn Header="Asset path" Binding="{Binding Path}" Width="*" MinWidth="180"/>
+                    <DataGridTextColumn Header="Archive" Binding="{Binding Archive}" Width="152"/>
+                    <DataGridTextColumn Header="Before size" Binding="{Binding PreviousSize}" Width="94" ElementStyle="{StaticResource SizeCell}"/>
+                    <DataGridTextColumn Header="After size" Binding="{Binding CurrentSize}" Width="94" ElementStyle="{StaticResource SizeCell}"/>
+                </DataGrid.Columns>
+            </DataGrid>
+            <TextBlock x:Name="EmptyMessage" Margin="24" MaxWidth="420" TextWrapping="Wrap" TextAlignment="Center"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{StaticResource Muted}"
+                       IsHitTestVisible="False" Visibility="Collapsed"/>
+        </Grid>
+    </DockPanel>
+</Window>

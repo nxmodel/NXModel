@@ -1,0 +1,46 @@
+<UserControl x:Class="NXModel.AssetView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:avalon="http://icsharpcode.net/sharpdevelop/avalonedit"
+             xmlns:local="clr-namespace:NXModel">
+    <DockPanel Margin="10,8">
+        <StackPanel DockPanel.Dock="Top">
+            <TextBlock x:Name="AssetTitle" FontSize="16" FontWeight="SemiBold"
+                       TextTrimming="CharacterEllipsis"/>
+            <TextBlock x:Name="AssetPath" Foreground="{StaticResource Accent}" Margin="0,4,0,4"
+                       TextWrapping="Wrap" MaxHeight="54"/>
+            <TextBlock x:Name="AssetDetail" Foreground="{StaticResource Muted}" Margin="0,0,0,8"
+                       TextWrapping="Wrap"/>
+        </StackPanel>
+        <StackPanel x:Name="ExportActions" DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,7,0,0">
+            <Button x:Name="ExportButton" Content="Export asset…" Click="ExportClicked" Style="{StaticResource PrimaryButton}"/>
+            <Button x:Name="ConvertButton" Visibility="Collapsed" Click="ConvertClicked"/>
+        </StackPanel>
+        <TabControl x:Name="Inspector">
+            <TabItem x:Name="AnimationTab" Header="Animation" Style="{StaticResource DocumentTabStyle}" Visibility="Collapsed">
+                <local:AnimationPreview x:Name="AnimationPlayer"/>
+            </TabItem>
+            <TabItem x:Name="PreviewTab" Header="Preview" Style="{StaticResource DocumentTabStyle}">
+                <Grid Background="{StaticResource Ground}">
+                    <Image x:Name="TexturePreview" Visibility="Collapsed" Margin="12" Stretch="Uniform"/>
+                    <DockPanel x:Name="ModelPreview" Visibility="Collapsed">
+                        <local:ModelTexturePicker x:Name="MeshTextures" DockPanel.Dock="Top"
+                                                  HorizontalAlignment="Left" Margin="8"/>
+                        <local:MeshPreview x:Name="Mesh"/>
+                    </DockPanel>
+                    <local:AudioPreview x:Name="Player" Visibility="Collapsed"/>
+                    <avalon:TextEditor x:Name="Source" Visibility="Collapsed"
+                                       IsReadOnly="True" WordWrap="True"
+                                       AutomationProperties.Name="Source text"/>
+                </Grid>
+            </TabItem>
+            <TabItem x:Name="PseudocodeTab" Header="Pseudocode" Style="{StaticResource DocumentTabStyle}" Visibility="Collapsed">
+                <avalon:TextEditor x:Name="Pseudocode" IsReadOnly="True" ShowLineNumbers="True"
+                                   AutomationProperties.Name="Pseudocode"/>
+            </TabItem>
+            <TabItem x:Name="HexTab" Header="Hex" Style="{StaticResource DocumentTabStyle}">
+                <avalon:TextEditor x:Name="Hex" IsReadOnly="True"/>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</UserControl>

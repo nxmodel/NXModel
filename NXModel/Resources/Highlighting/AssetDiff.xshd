@@ -1,0 +1,10 @@
+<SyntaxDefinition name="Asset diff" xmlns="http://icsharpcode.net/sharpdevelop/syntaxdefinition/2008">
+    <Color name="Added" foreground="#7EE787"/>
+    <Color name="Removed" foreground="#FFA198"/>
+    <Color name="Range" foreground="#79C0FF"/>
+    <RuleSet>
+        <Rule color="Range">^(?:@@|---\sBefore$|\+\+\+\sAfter$).*$</Rule>
+        <Rule color="Added">^\+.*$</Rule>
+        <Rule color="Removed">^-.*$</Rule>
+    </RuleSet>
+</SyntaxDefinition>

@@ -1,0 +1,16 @@
+<Window x:Class="NXModel.WelcomeWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Welcome to NXModel" Width="440" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Background="{StaticResource Ground}"
+        Foreground="{StaticResource Foreground}" UseLayoutRounding="True">
+    <StackPanel Margin="24">
+        <TextBlock Text="Welcome to NXModel" FontSize="22" FontWeight="SemiBold"/>
+        <TextBlock Text="Choose your game’s installation folder to browse its archives."
+                   Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,8,0,20"/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="Choose Install…" Style="{StaticResource PrimaryButton}" IsDefault="True" Click="ChooseInstallClicked"/>
+            <Button Content="Skip for now" IsCancel="True" Margin="0"/>
+        </StackPanel>
+    </StackPanel>
+</Window>

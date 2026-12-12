@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SyntaxDefinition name="Python Bytecode" xmlns="http://icsharpcode.net/sharpdevelop/syntaxdefinition/2008">
+  <Color name="Opcode" foreground="#79C0FF"/>
+  <Color name="Offset" foreground="#8B949E"/>
+  <Color name="Operand" foreground="#FFA657"/>
+  <Color name="String" foreground="#A5D6FF"/>
+  <Color name="Label" foreground="#D2A8FF"/>
+
+  <RuleSet>
+    <Span color="String" begin="&quot;" end="&quot;">
+      <RuleSet><Rule>\\.</Rule></RuleSet>
+    </Span>
+    <Span color="String" begin="&apos;" end="&apos;">
+      <RuleSet><Rule>\\.</Rule></RuleSet>
+    </Span>
+    <Rule color="Label">^\s*(?:Locals|Names|Constants):</Rule>
+    <Rule color="Label">^\S[^\r\n]*?(?=\s+\(line\s+\d+\))</Rule>
+    <Rule color="Offset">^\s*\d+(?=\s+\S)</Rule>
+    <Rule color="Opcode">\b(?:OP_0x[0-9A-Fa-f]{2}|[A-Z][A-Z_0-9]{2,})\b</Rule>
+    <Rule color="Operand">\b(?:0x[0-9A-Fa-f]+|[0-9A-F]{2}|\d+(?:\.\d+)?)\b</Rule>
+  </RuleSet>
+</SyntaxDefinition>

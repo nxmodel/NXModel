@@ -1,0 +1,137 @@
+<Window x:Class="NXModel.AssetDiffWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:avalon="http://icsharpcode.net/sharpdevelop/avalonedit"
+        xmlns:local="clr-namespace:NXModel"
+        Title="Asset Diff" Width="1180" Height="720" MinWidth="700" MinHeight="420"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Background="{StaticResource Ground}"
+        Foreground="{StaticResource Foreground}" UseLayoutRounding="True"
+        Loaded="WindowLoaded" Closing="WindowClosing">
+    <Window.Resources>
+        <Style x:Key="DiffLineNumber" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="Consolas"/>
+            <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+            <Setter Property="TextAlignment" Value="Right"/>
+            <Setter Property="Margin" Value="4,2,8,2"/>
+        </Style>
+        <Style x:Key="DiffCode" TargetType="local:DiffCodeBlock">
+            <Setter Property="FontFamily" Value="Consolas"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Margin" Value="0,2,8,2"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+    </Window.Resources>
+    <DockPanel Margin="14">
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+            <StackPanel x:Name="Modes" DockPanel.Dock="Right" Orientation="Horizontal">
+                <RadioButton x:Name="VersionsMode" Content="_Versions" GroupName="DiffMode" IsChecked="True" Click="ModeChanged"
+                             VerticalAlignment="Center" Margin="0,0,12,0"/>
+                <RadioButton x:Name="TextMode" Content="_Text diff" GroupName="DiffMode" Click="ModeChanged"
+                             VerticalAlignment="Center" Margin="0,0,12,0"/>
+                <RadioButton x:Name="ByteMode" Content="Stored _bytes" GroupName="DiffMode" Click="ModeChanged"
+                             VerticalAlignment="Center"/>
+            </StackPanel>
+            <TextBlock x:Name="AssetPath" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                       FontWeight="SemiBold" Margin="0,0,12,0"/>
+        </DockPanel>
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+            <StackPanel x:Name="Navigation" DockPanel.Dock="Right" Orientation="Horizontal" Visibility="Collapsed">
+                <Button x:Name="Previous" Content="_Previous change" Click="PreviousClicked" Margin="10,0,6,0"/>
+                <Button x:Name="Next" Content="_Next change" Click="NextClicked"/>
+            </StackPanel>
+            <TextBlock x:Name="Status" VerticalAlignment="Center" TextWrapping="Wrap" Foreground="{StaticResource Muted}"/>
+        </DockPanel>
+        <Grid>
+            <DataGrid x:Name="TextRows" Visibility="Collapsed" AutoGenerateColumns="False" IsReadOnly="True"
+                      CanUserAddRows="False" CanUserReorderColumns="False" CanUserSortColumns="False"
+                      EnableRowVirtualization="True" VirtualizingPanel.VirtualizationMode="Recycling"
+                      HeadersVisibility="Column" GridLinesVisibility="Vertical" VerticalGridLinesBrush="{StaticResource Rule}"
+                      Background="{StaticResource Ground}" Foreground="{StaticResource Foreground}" BorderBrush="{StaticResource Rule}"
+                      ScrollViewer.HorizontalScrollBarVisibility="Disabled" ClipboardCopyMode="ExcludeHeader"
+                      AutomationProperties.Name="Side-by-side text diff">
+                <DataGrid.Columns>
+                    <DataGridTemplateColumn Header="Before" Width="*" ClipboardContentBinding="{Binding Before.Text}">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Grid>
+                                    <Grid.Style>
+                                        <Style TargetType="Grid">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Before.Changed}" Value="True">
+                                                    <Setter Property="Background" Value="#2C2022"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Grid.Style>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="56"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding Before.Number}" Style="{StaticResource DiffLineNumber}"/>
+                                    <local:DiffCodeBlock Grid.Column="1" IsBefore="True" Line="{Binding Before}" Style="{StaticResource DiffCode}"/>
+                                    <TextBlock Grid.ColumnSpan="2" Text="{Binding Gap}" Foreground="{StaticResource Muted}" Margin="8,3">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Gap}" Value="{x:Null}">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </Grid>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTemplateColumn Header="After" Width="*" ClipboardContentBinding="{Binding After.Text}">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Grid>
+                                    <Grid.Style>
+                                        <Style TargetType="Grid">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding After.Changed}" Value="True">
+                                                    <Setter Property="Background" Value="#1C2B22"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Grid.Style>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="56"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding After.Number}" Style="{StaticResource DiffLineNumber}"/>
+                                    <local:DiffCodeBlock Grid.Column="1" Line="{Binding After}" Style="{StaticResource DiffCode}"/>
+                                </Grid>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+            <Border x:Name="DiffBody" BorderBrush="{StaticResource Rule}" BorderThickness="1" Visibility="Collapsed">
+                <avalon:TextEditor x:Name="Listing" IsReadOnly="True" HorizontalScrollBarVisibility="Auto"
+                                   VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Asset diff"/>
+            </Border>
+            <Grid x:Name="VersionsBody">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" MinWidth="300"/>
+                    <ColumnDefinition Width="6"/>
+                    <ColumnDefinition Width="*" MinWidth="300"/>
+                </Grid.ColumnDefinitions>
+                <DockPanel>
+                    <TextBlock Text="Before" DockPanel.Dock="Top" FontWeight="SemiBold" Margin="10,4,0,8"/>
+                    <ContentControl x:Name="Before" AutomationProperties.Name="Before version"
+                                    HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
+                </DockPanel>
+                <GridSplitter Grid.Column="1" Width="4" HorizontalAlignment="Center" Background="{StaticResource Rule}"
+                              AutomationProperties.Name="Resize version panes"/>
+                <DockPanel Grid.Column="2">
+                    <TextBlock Text="After" DockPanel.Dock="Top" FontWeight="SemiBold" Margin="10,4,0,8"/>
+                    <ContentControl x:Name="After" AutomationProperties.Name="After version"
+                                    HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
+                </DockPanel>
+            </Grid>
+        </Grid>
+    </DockPanel>
+</Window>
